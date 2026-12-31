@@ -1,0 +1,8 @@
+icechunk>=2.2
+xarray
+zarr>=3.1
+numcodecs
+numpy
+pandas
+obstore
+h5py
