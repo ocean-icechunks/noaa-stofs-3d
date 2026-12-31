@@ -102,7 +102,7 @@ repository's GitHub identity, as in `eccofs`. Before the first run:
 
 1. Create the product `noaa-stofs-3d` in the `ocean-icechunks` organization on Source Cooperative.
 2. Create a service account `stofs-3d-updates` with write access to it, and let it trust the `main` branch of
-   `rsignell/noaa-stofs-3d`. If you use another name, change `role-to-assume` in the workflow.
+   `ocean-icechunks/noaa-stofs-3d`. If you use another name, change `role-to-assume` in the workflow.
 3. Run the workflow from the Actions tab with `create` ticked.
 4. Uncomment the `schedule` in the workflow. The runs checked were complete between 19:58 and 20:12 UTC.
 
