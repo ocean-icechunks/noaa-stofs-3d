@@ -359,6 +359,29 @@ def stored(repo):
     return ds if "source_layout" in ds.attrs else None
 
 
+def sync_attributes(repo, name):
+    """Bring the attributes of a stored repository in line with metadata.py; values and references stay as they are."""
+    if stored(repo) is None:
+        return
+    s = repo.writable_session("main")
+    root = zarr.open_group(s.store, mode="r+")
+    want = {**md.TOPOLOGY, "crs": md.CRS, **{n: md.static_attributes(n) for n in md.STATIC}}
+    for kind, names in md.SOURCES.items():
+        for n in names:
+            arr = root[md.store_name(n)]
+            dims = [d for d in arr.metadata.dimension_names if d not in ("time", "step")]
+            want[md.store_name(n)] = md.attributes(kind, n, dims, arr.dtype)
+    changed = []
+    for n, a in want.items():
+        now = dict(root[n].attrs)
+        a = a | {k: now[k] for k in ("_FillValue",) if k in now}
+        if now != a:
+            root[n].attrs.put(a)
+            changed.append(n)
+    if changed:
+        log(f"{name}: new attributes on {', '.join(changed)}, {s.commit('update attributes from metadata.py')}")
+
+
 def finish(session, sig, latest, message):
     zarr.open_group(session.store, mode="r+").attrs.update(
         source_layout=sig[0], source_mesh=sig[1], latest_run=latest)
@@ -486,6 +509,8 @@ def main():
     log(f"{len(runs)} complete runs {runs[0]}..{runs[-1]}; incomplete, skipped: {bad}")
     repos = {n: open_repo(storage_for(args, n), args.create or bool(args.local), split_)
              for n, (_, split_) in STORES.items()}
+    for n, repo in repos.items():
+        sync_attributes(repo, n)
     scan = Scanner(args.workers)
     # each commit adds one batch of runs to those stored, and an interrupted first build can resume
     old = [stored(r) for r in repos.values()]

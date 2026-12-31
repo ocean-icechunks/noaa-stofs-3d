@@ -121,7 +121,9 @@ def attributes(kind, name, dims, dtype):
         coords += " zCoordinates"
     if "." in name:
         coords += f" depth_{name[4:].replace('.', 'p')}m"
-    a |= {"mesh": MESH, "location": LOCATION[dims[0]], "coordinates": coords, "grid_mapping": "crs"}
+    # field2d files come with the triangles, and viewers such as gridlook draw only triangles; the nodes are the same
+    a |= {"mesh": TRIMESH if kind == "field2d" else MESH, "location": LOCATION[dims[0]], "coordinates": coords,
+          "grid_mapping": "crs"}
     # field2d is already missing at dry nodes; the native files hold numbers there
     if dims[0] == NODE and kind != "field2d" and "flag_values" not in a and name not in (
             "airPressure", "evaporationRate", "precipitationRate", "windSpeedX", "windSpeedY"):

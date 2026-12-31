@@ -64,3 +64,9 @@ def test_names_and_references_between_variables():
         for k, v in a.items():
             if k.endswith(("_coordinates", "_connectivity")):
                 assert set(v.split()) <= NAMES
+
+
+def test_field2d_uses_the_triangles():
+    a = md.attributes("field2d", "zeta", [md.NODE], np.dtype("f8"))
+    assert a["mesh"] == md.TRIMESH and a["location"] == "node"
+    assert md.STATIC[md.TOPOLOGY[md.TRIMESH]["face_node_connectivity"]][2][1] == "nvertex"
