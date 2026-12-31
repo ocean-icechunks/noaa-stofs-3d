@@ -249,6 +249,12 @@ def best_series(runs):
     return [(t, *pick[t]) for t in sorted(pick)]
 
 
+def batch_ends(runs, latest, size):
+    """How many of `runs` to use for each commit, starting after the newest stored run `latest`."""
+    have = 0 if latest is None else sum(r <= latest for r in runs)
+    return [min(e, len(runs)) for e in range(have + size, len(runs) + size, size)] or [len(runs)]
+
+
 def hours(ts):
     return ((pd.DatetimeIndex(ts) - EPOCH) / pd.Timedelta(hours=1)).to_numpy().astype("i8")
 
@@ -398,6 +404,8 @@ def update_best(repo, scan, all_runs):
             keep += 1
         if keep == len(was) == len(series):
             return log("best: up to date")
+    if old is not None and series[-1][0] < was[-1][0]:
+        raise SystemExit(f"best: refusing to cut the series from {was[-1][0]} back to {series[-1][0]}")
     todo = series[keep:]
     scanned = scan(sorted({r for _, r, _ in todo}))
     sig = check_signatures(scanned, signature_of(old))
@@ -479,10 +487,13 @@ def main():
     repos = {n: open_repo(storage_for(args, n), args.create or bool(args.local), split_)
              for n, (_, split_) in STORES.items()}
     scan = Scanner(args.workers)
-    # up to N runs, then up to 2N, ...: each commit adds one batch, and an interrupted first build can resume
-    for end in range(args.batch_size, len(runs) + args.batch_size, args.batch_size):
-        for n, (update, _) in STORES.items():
-            update(repos[n], scan, runs[:end])
+    # each commit adds one batch of runs to those stored, and an interrupted first build can resume
+    old = [stored(r) for r in repos.values()]
+    latest = [None if ds is None else ds.attrs["latest_run"] for ds in old]
+    for end in batch_ends(runs, None if None in latest else min(latest), args.batch_size):
+        for (n, (update, _)), have in zip(STORES.items(), latest):
+            if have is None or runs[end - 1] >= have:       # never offer a store fewer runs than it holds
+                update(repos[n], scan, runs[:end])
         scan.forget()
     if args.expire_days:
         for repo in repos.values():

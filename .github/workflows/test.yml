@@ -21,8 +21,9 @@ jobs:
           cache-dependency-path: scripts/requirements.txt
       - run: pip install -r scripts/requirements.txt pytest
       - run: pytest -q tests
-      - name: Build the first two runs locally and compare them with NOAA's files
+      - name: Build two runs locally, add a third, and compare them with NOAA's files
         run: |
           python scripts/build_stofs3d.py --local /tmp/stofs --max-runs 2 --batch-size 1
+          python scripts/build_stofs3d.py --local /tmp/stofs --max-runs 3 --batch-size 1
           python scripts/check_store.py /tmp/stofs/stofs3d-atl-best
           python scripts/check_store.py /tmp/stofs/stofs3d-atl-fmrc

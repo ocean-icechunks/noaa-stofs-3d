@@ -41,6 +41,14 @@ def test_best_fills_a_missing_run_with_the_previous_forecast():
     assert s[pd.Timestamp("2026-08-18 13:00")] == ("20260819", -23)
 
 
+def test_updates_start_after_the_stored_runs():
+    runs = [f"2026090{i}" for i in range(1, 8)]
+    assert b.batch_ends(runs, None, 3) == [3, 6, 7]
+    assert b.batch_ends(runs, "20260906", 3) == [7]
+    assert b.batch_ends(runs, "20260907", 3) == [7]
+    assert b.batch_ends(runs, "20260902", 3) == [5, 7]
+
+
 def test_parts_cover_the_leads():
     assert len(b.PARTS) * b.FILE_H == len(b.LEADS) == 120
     assert b.PARTS[0] == "n001_012" and b.PARTS[2] == "f001_012" and b.PARTS[-1] == "f085_096"
