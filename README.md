@@ -101,8 +101,10 @@ The workflow [`update-stores.yml`](.github/workflows/update-stores.yml) signs in
 repository's GitHub identity, as in `eccofs`. Before the first run:
 
 1. Create the product `noaa-stofs-3d` in the `ocean-icechunks` organization on Source Cooperative.
-2. Create a service account `stofs-3d-updates` with write access to it, and let it trust the `main` branch of
-   `ocean-icechunks/noaa-stofs-3d`. If you use another name, change `role-to-assume` in the workflow.
+2. Create a service account `stofs-3d-updates` with read and write access to it, and let it trust the `main` branch of
+   `ocean-icechunks@330976724/noaa-stofs-3d@1519550007`. GitHub puts the two numeric IDs in the identity of
+   repositories created after July 2026, and the sign-in is refused without them. If you use another account name,
+   change `role-to-assume` in the workflow.
 3. Run the workflow from the Actions tab with `create` ticked.
 4. Uncomment the `schedule` in the workflow. The runs checked were complete between 19:58 and 20:12 UTC.
 
