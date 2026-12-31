@@ -9,8 +9,8 @@ It follows [necofs-provider](https://github.com/ocean-icechunks/necofs-provider)
 best-estimate stores) and [eccofs](https://github.com/ocean-icechunks/eccofs) (references computed from the file
 headers, publishing from GitHub Actions).
 
-> **Status:** the stores are not published yet. The addresses below are where the workflow will write them, see
-> [Publishing](#publishing).
+Both stores are on [Source Cooperative](https://source.coop/ocean-icechunks/noaa-stofs-3d) and a daily workflow adds
+the new run, see [Publishing](#publishing).
 
 | Store | Dimensions | What it is |
 |---|---|---|
@@ -19,6 +19,9 @@ headers, publishing from GitHub Actions).
 
 Both start with the run of **2026-08-17**, when NOAA changed the mesh (2,926,236 to 3,052,121 nodes) and added
 variables. Earlier runs (this file layout goes back to 2024-05-14) would need stores of their own.
+
+The stores point at NOAA's files, so they depend on NOAA keeping them. On 2026-12-31 the bucket still held every run
+since 2023-01-12 except nine dates, and no retention policy was found. The mesh is read from the first stored run.
 
 ## Open a store
 
@@ -30,7 +33,7 @@ URL = "https://data.source.coop/ocean-icechunks/noaa-stofs-3d/stofs3d-atl-best"
 SOURCE = "s3://noaa-nos-stofs3d-pds/"
 
 repo = icechunk.Repository.open(
-    icechunk.http_storage(URL),      # or icechunk.local_filesystem_storage("/tmp/stofs/stofs3d-atl-best")
+    icechunk.http_storage(URL),
     authorize_virtual_chunk_access=icechunk.containers_credentials({SOURCE: icechunk.s3_anonymous_credentials()}),
 )
 ds = xr.open_zarr(repo.readonly_session("main").store, consolidated=False, chunks={}, decode_timedelta=True)
@@ -97,16 +100,17 @@ from NOAA's files.
 
 ## Publishing
 
-The workflow [`update-stores.yml`](.github/workflows/update-stores.yml) signs in to Source Cooperative with this
-repository's GitHub identity, as in `eccofs`. Before the first run:
+Two workflows sign in to Source Cooperative with this repository's GitHub identity, as in `eccofs`, so no credentials
+are stored here:
 
-1. Create the product `noaa-stofs-3d` in the `ocean-icechunks` organization on Source Cooperative.
-2. Create a service account `noaa-stofs-3d` with read and write access to it, and let it trust the `main` branch of
-   `ocean-icechunks@330976724/noaa-stofs-3d@1519550007`. GitHub puts the two numeric IDs in the identity of
-   repositories created after July 2026, and the sign-in is refused without them. If you use another account name,
-   change `role-to-assume` in the workflow.
-3. Run the workflow from the Actions tab with `create` ticked.
-4. Uncomment the `schedule` in the workflow. The runs checked were complete between 19:58 and 20:12 UTC.
+- [`update-stores.yml`](.github/workflows/update-stores.yml) runs daily at 21:30 UTC and adds the new run. The runs
+  checked were complete between 19:58 and 20:12 UTC. Snapshots older than 7 days are expired. The first build is run by
+  hand with `create` ticked.
+- [`publish-readme.yml`](.github/workflows/publish-readme.yml) copies this README to the product page.
+
+They use the service account `ocean-icechunks--noaa-stofs-3d`, which can write to the product `noaa-stofs-3d` and trusts
+the `main` branch of `ocean-icechunks@330976724/noaa-stofs-3d@1519550007`. GitHub puts the two numeric IDs in the
+identity of repositories created after July 2026.
 
 ## Credits
 

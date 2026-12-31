@@ -2,10 +2,10 @@ name: Update STOFS-3D stores
 
 # Brings ocean-icechunks/noaa-stofs-3d/stofs3d-atl-fmrc and stofs3d-atl-best up to date. build_stofs3d.py compares
 # the stores with the complete runs in NOAA's bucket, so a day with nothing new is a no-op.
-# First build: run this by hand from the Actions tab with `create` ticked, then uncomment the schedule.
+# First build: run this by hand from the Actions tab with `create` ticked (done 2026-12-31).
 on:
-  # schedule:
-  #   - cron: "30 21 * * *"   # daily; the 12 UTC runs checked were complete between 19:58 and 20:12 UTC
+  schedule:
+    - cron: "30 21 * * *"   # daily; the 12 UTC runs checked were complete between 19:58 and 20:12 UTC
   workflow_dispatch:
     inputs:
       create:
