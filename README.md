@@ -23,6 +23,18 @@ variables. Earlier runs (this file layout goes back to 2024-05-14) would need st
 The stores point at NOAA's files, so they depend on NOAA keeping them. On 2026-12-31 the bucket still held every run
 since 2023-01-12 except nine dates, and no retention policy was found. The mesh is read from the first stored run.
 
+## View it in a browser
+
+| Surface temperature, best estimate, 2026-12-31 12:00 UTC | |
+|---|---|
+| Whole domain | [Open it in the viewer](https://rsignell.github.io/gridlook/#icechunk+https://data.source.coop/ocean-icechunks/noaa-stofs-3d/stofs3d-atl-best::varname=temp_surface::dimIndices_time=3287::colormap=turbo::boundlow=0::boundhigh=30) |
+| Gulf of Maine | [Open it in the viewer](https://rsignell.github.io/gridlook/#icechunk+https://data.source.coop/ocean-icechunks/noaa-stofs-3d/stofs3d-atl-best::varname=temp_surface::dimIndices_time=3287::colormap=turbo::boundlow=2::boundhigh=14::lat=42.7::lon=-68.3::alt=7600000) |
+
+The links use a [gridlook](https://github.com/rsignell/gridlook) build that reads any store named in the URL. The first
+view downloads about 150 MB, mostly the mesh. Choose a `field2d` variable (see [Variables](#variables)): gridlook draws
+only triangles, and the native variables are on the mesh with quadrilaterals. `dimIndices_time` counts hours from
+2026-08-16 13:00 UTC.
+
 ## Open a store
 
 ```python
@@ -70,7 +82,7 @@ names cannot hold a dot.
 
 | In NOAA's files | In the stores |
 |---|---|
-| `field2d` has no mesh topology, and its connectivity splits the quadrilaterals | `field2d` variables use the native mesh, `SCHISM_hgrid`. The all-triangle connectivity is kept as a second topology, `SCHISM_hgrid_triangles`, for tools that only read triangles. |
+| `field2d` has no mesh topology, and its connectivity splits the quadrilaterals | the triangles are a second topology, `SCHISM_hgrid_triangles`, which the `field2d` variables name. The native variables name `SCHISM_hgrid`. Both use the same nodes. |
 | `SCHISM_hgrid` lacks `face_dimension` and `edge_dimension` | added |
 | invented or missing standard names (`sea_surface_height_above_xgeoid20b`, `depth below XGEOID20B`) | names from the CF table, with the datum in `comment` |
 | units `deg C`, `Degree C`, `psu`, `degree_E`, or none | `degrees_C`, `1` or `1e-3`, `degrees_east`, SI units |
